@@ -83,9 +83,9 @@ products:
         link: "#connect"
       credit: "GEO by Kaleidoscope MT"
       video:
-        link: "https://www.linkedin.com/posts/kmt-geo-for-cutting-edge-ai-search-analysis-ugcPost-7536672106022002688-XrjB/"
+        src: "/videos/geo/kmt-geo.mp4"
         poster: "/videos/geo/cover.webp"
-        label: "Watch the KMT GEO video on LinkedIn"
+        label: "KMT GEO overview video"
 
 practice:
   headline: "Built **in the work.**"

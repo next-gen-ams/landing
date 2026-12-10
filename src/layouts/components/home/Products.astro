@@ -63,34 +63,22 @@ const [first] = products.items;
               {product.clips ? (
                 <ProductClips clips={product.clips} label={product.name} />
               ) : product.video ? (
-                <a
-                  href={product.video.link}
-                  target="_blank"
-                  rel="noopener"
-                  class="product-video"
-                  aria-label={`${product.video.label} (opens in a new tab)`}
-                >
+                <div class="p-px bg-linear-to-b from-white/90 via-white/40 rounded-lg">
                   <div class="p-2 bg-black rounded-lg">
-                    <div class="relative aspect-video overflow-hidden rounded-sm bg-black">
-                      <img
-                        src={product.video.poster}
-                        alt=""
-                        width="1280"
-                        height="720"
-                        loading="lazy"
-                        class="size-full object-cover"
-                      />
-                      <span class="product-video__play glass">
-                        <span
-                          class="material-symbols-outlined"
-                          aria-hidden="true"
-                        >
-                          play_arrow
-                        </span>
-                      </span>
-                    </div>
+                    <video
+                      class="block aspect-video w-full rounded-sm bg-black"
+                      src={product.video.src}
+                      poster={product.video.poster}
+                      aria-label={product.video.label}
+                      muted
+                      loop
+                      playsinline
+                      controls
+                      preload="none"
+                      data-autoplay-video
+                    />
                   </div>
-                </a>
+                </div>
               ) : (
                 <div class="p-px bg-linear-to-b from-white/90 via-white/40 rounded-lg">
                   <div class="p-2 bg-black rounded-lg">
@@ -117,23 +105,6 @@ const [first] = products.items;
   .product-tab {
     @apply inline-flex min-w-44 cursor-pointer items-baseline justify-center gap-2 rounded-lg bg-ink/15 px-5 py-3 text-sm text-ink transition-all duration-150;
     @apply aria-selected:bg-ink aria-selected:text-ink-inverse;
-  }
-
-  /* The same bezel as the product clips, as one link to the hosted video. */
-  .product-video {
-    @apply block rounded-lg bg-linear-to-b from-white/90 via-white/40 p-px;
-  }
-
-  .product-video__play {
-    @apply absolute inset-0 m-auto grid size-16 place-items-center rounded-full text-ink transition-transform duration-150;
-
-    .material-symbols-outlined {
-      @apply text-4xl!;
-    }
-  }
-
-  .product-video:hover .product-video__play {
-    @apply scale-110;
   }
 </style>
 
@@ -168,5 +139,34 @@ const [first] = products.items;
     if (link && root) selectProduct(root, link.dataset.selectProduct!);
   });
 
-  document.addEventListener("astro:page-load", initProductTabs);
+  // Plays a muted video while it is on screen and its tab is open. With
+  // reduced motion, or once the visitor pauses it, it waits for the controls.
+  function initAutoplayVideo(video: HTMLVideoElement) {
+    let onScreen = false;
+    let held = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    video.muted = true;
+    video.addEventListener("pause", () => {
+      if (onScreen) held = true;
+    });
+    video.addEventListener("play", () => {
+      held = false;
+    });
+
+    new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+        if (!onScreen) video.pause();
+        else if (!held) video.play().catch(() => {});
+      },
+      { threshold: 0.25 },
+    ).observe(video);
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    initProductTabs();
+    document
+      .querySelectorAll<HTMLVideoElement>("[data-autoplay-video]")
+      .forEach(initAutoplayVideo);
+  });
 </script>

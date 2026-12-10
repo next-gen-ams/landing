@@ -52,10 +52,10 @@ const homepageCollection = defineCollection({
           features: z.array(z.string()),
           cta: link,
           credit: z.string(),
-          // A video hosted elsewhere. The poster opens it in a new tab.
+          // One video that plays muted while it is on screen.
           video: z
             .object({
-              link: z.string(),
+              src: z.string(),
               poster: z.string(),
               label: z.string(),
             })
