@@ -1,10 +1,12 @@
 ---
-import Hero from "@/components/home/Hero.astro";
-import Philosophy from "@/components/home/Philosophy.astro";
-import Pillars from "@/components/home/Pillars.astro";
-import Creators from "@/components/home/Creators.astro";
-import Services from "@/components/home/Services.astro";
+import About from "@/components/home/About.astro";
 import Connect from "@/components/home/Connect.astro";
+import Creators from "@/components/home/Creators.astro";
+import Hero from "@/components/home/Hero.astro";
+import Practice from "@/components/home/Practice.astro";
+import Principles from "@/components/home/Principles.astro";
+import Products from "@/components/home/Products.astro";
+import Services from "@/components/home/Services.astro";
 import Base from "@/layouts/Base.astro";
 import { getListPage } from "@/lib/contentParser.astro";
 import Footer from "@/partials/Footer.astro";
@@ -15,19 +17,28 @@ if (homepage.data.draft) {
   return Astro.redirect("/404");
 }
 
-const { hero, philosophy, pillars, team, services, connect } = homepage.data;
+const {
+  hero,
+  about,
+  products,
+  practice,
+  services,
+  philosophy,
+  pillars,
+  team,
+  connect,
+} = homepage.data;
 ---
 
-<Base>
+<Base themed>
   <Hero hero={hero} />
-  <div class="relative *:z-1 *:relative">
-    <Philosophy philosophy={philosophy} />
-    <Pillars pillars={pillars} />
-  </div>
+  <About about={about} />
+  <Products products={products} />
+  <Practice practice={practice} />
   <Services services={services} />
+  <!-- <Principles philosophy={philosophy} pillars={pillars} /> -->
   <Creators team={team} />
-
-  <div class="border-t border border-text-light/20">
+  <div class="border-t border-ink/20">
     <Connect connect={connect} />
     <Footer email={connect.email} />
   </div>

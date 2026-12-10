@@ -1,0 +1,205 @@
+---
+type Clip = {
+  title: string;
+  caption: string;
+  video: string;
+  poster: string;
+};
+
+type Props = {
+  clips: Clip[];
+  label: string;
+};
+
+const { clips, label } = Astro.props;
+---
+
+<figure data-product-clips aria-label={`${label} demo`}>
+  <div class="p-px bg-linear-to-b from-white/90 via-white/40 rounded-lg">
+    <div class="p-2 bg-black rounded-lg">
+      <div class="product-clips__screen">
+        {
+          clips.map((clip, index) => (
+            <video
+              class="product-clips__video"
+              src={clip.video}
+              poster={clip.poster}
+              muted
+              playsinline
+              preload="none"
+              aria-hidden="true"
+              data-active={index === 0 ? "" : undefined}
+            />
+          ))
+        }
+        <button
+          type="button"
+          class="product-clips__toggle glass"
+          aria-label="Pause demo"
+          data-clips-toggle
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">pause</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <figcaption>
+    <ol class="product-clips__chapters">
+      {
+        clips.map((clip, index) => (
+          <li>
+            <button
+              type="button"
+              class="product-clips__chapter"
+              aria-current={index === 0 ? "true" : "false"}
+              data-clip={index}
+            >
+              <span class="product-clips__track">
+                <span class="product-clips__progress" data-clip-progress />
+              </span>
+              <span class="text-base">{clip.title}</span>
+              <span class="text-sm leading-snug">
+                {clip.caption}
+              </span>
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+  </figcaption>
+</figure>
+
+<style>
+  @reference "@/styles/main.css";
+
+  .product-clips__screen {
+    @apply relative aspect-[1600/944] overflow-hidden rounded-sm bg-black;
+  }
+
+  .product-clips__video {
+    @apply absolute inset-0 size-full object-cover opacity-0 motion-safe:transition-opacity motion-safe:duration-500;
+  }
+
+  .product-clips__video[data-active] {
+    @apply opacity-100;
+  }
+
+  .product-clips__toggle {
+    @apply absolute right-3 bottom-3 grid size-9 cursor-pointer place-items-center rounded-full text-ink opacity-80 transition-opacity hover:opacity-100;
+
+    .material-symbols-outlined {
+      @apply text-xl!;
+    }
+  }
+
+  .product-clips__chapters {
+    @apply mt-6 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4;
+  }
+
+  .product-clips__chapter {
+    @apply flex w-full cursor-pointer flex-col items-start gap-1.5 text-left text-ink/75 transition-colors hover:text-ink aria-[current=true]:text-ink;
+  }
+
+  .product-clips__track {
+    @apply mb-1.5 block h-0.5 w-full overflow-hidden rounded-full bg-ink/20;
+  }
+
+  .product-clips__progress {
+    @apply block h-full origin-left bg-ink;
+    scale: 0 1;
+  }
+</style>
+
+<script>
+  // Plays a product's demo clips one after another while they are on screen.
+  function initClips(root: HTMLElement) {
+    const videos = [...root.querySelectorAll("video")];
+    const chapters = [...root.querySelectorAll<HTMLElement>("[data-clip]")];
+    const toggle = root.querySelector<HTMLButtonElement>("[data-clips-toggle]")!;
+    const icon = toggle.querySelector("span")!;
+    const progress = (index: number) =>
+      chapters[index].querySelector<HTMLElement>("[data-clip-progress]")!;
+
+    let current = 0;
+    let onScreen = false;
+    // With reduced motion the demo waits for the play button or a chapter.
+    let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let frame = 0;
+
+    function update() {
+      const video = videos[current];
+      if (onScreen && !paused) {
+        video.preload = "auto";
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+      icon.textContent = paused ? "play_arrow" : "pause";
+      toggle.setAttribute("aria-label", paused ? "Play demo" : "Pause demo");
+    }
+
+    function draw() {
+      const video = videos[current];
+      if (video.duration) {
+        progress(current).style.scale = `${video.currentTime / video.duration} 1`;
+        // Start fetching the next clip halfway through this one.
+        if (video.currentTime > video.duration / 2) {
+          videos[(current + 1) % videos.length].preload = "auto";
+        }
+      }
+      frame = requestAnimationFrame(draw);
+    }
+
+    function show(index: number) {
+      videos[current].pause();
+      progress(current).style.scale = "";
+      current = index;
+      videos.forEach((video, i) => video.toggleAttribute("data-active", i === index));
+      chapters.forEach((chapter, i) =>
+        chapter.setAttribute("aria-current", String(i === index)),
+      );
+      videos[index].currentTime = 0;
+      update();
+    }
+
+    for (const video of videos) {
+      video.muted = true;
+      video.addEventListener("play", () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(draw);
+      });
+      video.addEventListener("pause", () => cancelAnimationFrame(frame));
+      video.addEventListener("ended", () => show((current + 1) % videos.length));
+    }
+
+    chapters.forEach((chapter, index) =>
+      chapter.addEventListener("click", () => {
+        paused = false;
+        show(index);
+      }),
+    );
+
+    toggle.addEventListener("click", () => {
+      paused = !paused;
+      update();
+    });
+
+    // Also pauses the demo while its product tab is hidden.
+    new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+        update();
+      },
+      { threshold: 0.25 },
+    ).observe(root);
+
+    update();
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    document
+      .querySelectorAll<HTMLElement>("[data-product-clips]")
+      .forEach(initClips);
+  });
+</script>

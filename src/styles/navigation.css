@@ -1,15 +1,12 @@
+/* Sits over the top of the page and scrolls away with it. The padding and
+   max width match the hero and the section containers. */
 .header {
-  @apply py-5 px-4 w-full mx-auto;
-  &::after {
-    @apply pointer-events-none;
-    @apply content-[''] block absolute left-0 right-0 top-0 h-24 z-[-1];
-    @apply bg-linear-to-b from-[#000000] to-transparent opacity-40;
-  }
+  @apply py-5 px-6 md:px-20 w-full;
 }
 
 /* navbar items */
 .navbar {
-  @apply px-2 py-1 relative flex *:flex-1 *:w-0 flex-wrap items-center justify-between min-h-10;
+  @apply mx-auto max-w-site py-1 relative flex flex-wrap items-center gap-2 min-h-10;
 }
 
 .navbar-brand {
@@ -19,10 +16,10 @@
   }
 }
 
+/* A dropdown under the bar on small screens, inline on large ones. */
 .navbar-nav {
-  @apply max-lg:*:w-full text-left max-lg:flex-col max-lg:flex max-lg:justify-end  max-lg:items-end lg:text-left max-lg:absolute max-lg:z-50 max-lg:top-16 rounded-lg order-3;
-  @apply hidden max-lg:w-full max-lg:px-2 max-lg:left-1/2 max-lg:transform max-lg:-translate-x-1/2 pb-6;
-  @apply lg:order-1 lg:flex lg:w-auto lg:pb-0 lg:gap-2;
+  @apply hidden max-lg:absolute max-lg:top-16 max-lg:left-0 max-lg:z-50 max-lg:w-full max-lg:flex-col max-lg:gap-1 max-lg:rounded-xl max-lg:bg-page/90 max-lg:p-2 max-lg:backdrop-blur-md;
+  @apply lg:flex lg:items-center lg:gap-2;
 }
 
 main {
@@ -36,10 +33,16 @@ header:has(input#nav-toggle:checked) ~ main {
   }
 }
 
+/* Ghost buttons in the nav bar: no fill until hovered. */
+.nav-ghost,
 .nav-link {
-  @apply text-text-light block p-3 transition lg:py-2 lg:w-40 text-center text-sm font-primary rounded-lg;
-  @apply transition-all duration-150 lg:glass;
-  @apply hover:bg-text-light hover:text-black;
+  @apply flex h-9 items-center justify-center rounded-lg px-4 font-primary text-sm text-ink no-underline transition-all duration-150;
+  @apply hover:bg-ink/10;
+}
+
+/* The menu button shows as pressed while the dropdown is open. */
+input#nav-toggle:checked + label.nav-ghost {
+  @apply bg-ink text-ink-inverse;
 }
 
 .nav-dropdown {

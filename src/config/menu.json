@@ -1,16 +1,16 @@
 {
   "main": [
     {
-      "name": "About",
-      "url": "#about"
+      "name": "Products",
+      "url": "/#products"
     },
     {
       "name": "Services",
-      "url": "#services"
+      "url": "/#services"
     },
     {
-      "name": "Team",
-      "url": "#team"
+      "name": "People",
+      "url": "/#team"
     }
   ],
   "footer": []

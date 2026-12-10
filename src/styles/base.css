@@ -2,8 +2,63 @@ html {
   font-size: 16px;
 }
 
+/* Theme values. Dark is the default; the home page can switch to light. */
+:root {
+  --ink: #ffffff;
+  --ink-inverse: #15142a;
+  --page: #000000;
+  --accent-text: #a892ff;
+}
+
+html[data-theme="light"] {
+  --ink: #15142a;
+  --ink-inverse: #ffffff;
+  --page: #f6f6f9;
+  --accent-text: #4912ff;
+  --glass-fill: rgb(255 255 255 / 0.45);
+  --glass-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    inset 0 1px 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -4px 12px 0 rgb(255 255 255 / 0.35),
+    0 1px 2px rgb(21 20 42 / 0.08), 0 4px 14px rgb(21 20 42 / 0.05);
+  --glass-sharp-shadow: var(--glass-shadow);
+}
+
+/* Glass buttons let more of what's behind them through than glass cards do. */
+html[data-theme="light"] :is(a.glass, button.glass, .btn-glass):not(.on-dark *) {
+  --glass-fill: rgb(255 255 255 / 0.2);
+}
+
+/* On a light page, hovered glass frosts over instead of filling with ink. */
+html[data-theme="light"] {
+  --glass-hover-fill: rgb(255 255 255 / 0.75);
+  --glass-hover-ink: #15142a;
+}
+
+/* Sections that stay dark in both themes, such as the violet bands. */
+:root,
+.on-dark {
+  --glass-fill: rgb(255 255 255 / 0.05);
+  --glass-hover-fill: #ffffff;
+  --glass-hover-ink: #15142a;
+  --glass-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.05),
+    inset 0 1px 1px 0 rgb(255 255 255 / 0.15);
+  --glass-sharp-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.05),
+    inset 0 1px 1px 0 rgb(255 255 255 / 0.5),
+    inset 0 -4px 12px 0 rgb(255 255 255 / 0.1);
+}
+
+.on-dark {
+  --ink: #ffffff;
+  --ink-inverse: #15142a;
+  --accent-text: #c9bcff;
+  color: var(--ink);
+}
+
 body {
-  @apply bg-body text-p font-primary font-normal leading-relaxed tracking-tight text-text;
+  @apply bg-page text-p font-primary font-normal leading-relaxed tracking-tight text-text;
 }
 
 h1,
@@ -12,37 +67,37 @@ h3,
 h4,
 h5,
 h6 {
-  @apply leading-tight text-text-light;
+  @apply leading-tight text-ink;
 }
 
 h1,
 .h1 {
-  @apply text-text-light text-h1-sm md:text-h1 tracking-tight font-bold;
+  @apply text-ink text-h1-sm md:text-h1 tracking-tight font-bold;
 }
 
 h2,
 .h2 {
-  @apply text-text-light text-h2-sm md:text-h2 tracking-tight font-secondary;
+  @apply text-ink text-h2-sm md:text-h2 tracking-tight font-secondary;
 }
 
 h3,
 .h3 {
-  @apply text-text-light text-h3-sm md:text-h3;
+  @apply text-ink text-h3-sm md:text-h3;
 }
 
 h4,
 .h4 {
-  @apply text-text-light text-h4;
+  @apply text-ink text-h4;
 }
 
 h5,
 .h5 {
-  @apply text-text-light text-h5;
+  @apply text-ink text-h5;
 }
 
 h6,
 .h6 {
-  @apply text-text-light text-h6;
+  @apply text-ink text-h6;
 }
 
 b,

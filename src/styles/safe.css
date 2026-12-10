@@ -1,10 +1,4 @@
 /* navbar toggler */
-input#nav-toggle:checked + label #show-button {
-  @apply hidden;
-}
-input#nav-toggle:checked + label #hide-button {
-  @apply block;
-}
 input#nav-toggle:checked ~ #nav-menu {
   @apply flex lg:flex;
 }

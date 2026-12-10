@@ -28,16 +28,30 @@ export interface Props {
   image?: string;
   noindex?: boolean;
   canonical?: string;
+  /** Let this page switch between the dark and light theme. */
+  themed?: boolean;
 }
 
 // destructure frontmatter
-const { title, meta_title, description, image, noindex, canonical } =
+const { title, meta_title, description, image, noindex, canonical, themed } =
   Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-themed={themed}>
   <head>
+    <!-- Apply the stored theme before first paint, and again after each client-side navigation. -->
+    <script is:inline>
+      function applyStoredTheme() {
+        const root = document.documentElement;
+        if (!root.hasAttribute("data-themed")) return;
+        if (localStorage.getItem("kmt-theme") === "light") {
+          root.dataset.theme = "light";
+        }
+      }
+      applyStoredTheme();
+      document.addEventListener("astro:after-swap", applyStoredTheme);
+    </script>
     <!-- Google Tag Manager -->
     {
       config.google_tag_manager.enable && (
@@ -162,7 +176,7 @@ const { title, meta_title, description, image, noindex, canonical } =
       )
     }
     <TwSizeIndicator />
-    <Header />
+    <Header themed={themed} />
     <main id="main-content" class="bg-[#060517]">
       <div class="relative bg-top">
         <div

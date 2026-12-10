@@ -1,0 +1,30 @@
+---
+// Switches the home page between dark and light. The choice is stored in
+// localStorage and applied before first paint by the script in Base.astro.
+---
+
+<button
+  type="button"
+  class="nav-ghost size-9 px-0 cursor-pointer"
+  data-theme-toggle
+  aria-label="Switch between dark and light theme"
+>
+  <span class="material-symbols-outlined text-base!" aria-hidden="true">
+    light_mode
+  </span>
+</button>
+
+<script>
+  function initThemeToggle() {
+    for (const button of document.querySelectorAll("[data-theme-toggle]")) {
+      button.addEventListener("click", () => {
+        const root = document.documentElement;
+        const next = root.dataset.theme === "light" ? "dark" : "light";
+        root.dataset.theme = next;
+        localStorage.setItem("kmt-theme", next);
+      });
+    }
+  }
+
+  document.addEventListener("astro:page-load", initThemeToggle);
+</script>

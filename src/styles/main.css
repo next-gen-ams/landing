@@ -19,7 +19,17 @@
   @import "./kaleidoscope.css";
 }
 
+/* Colours that follow the active theme. The values live in base.css. */
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-inverse: var(--ink-inverse);
+  --color-page: var(--page);
+  --color-accent-text: var(--accent-text);
+}
+
 @theme {
+  /* Widest the page content gets. Used as max-w-site. */
+  --container-site: 100rem;
   --breakpoint-sm: 540px;
   --shadow: 0px 4px 40px rgba(0, 0, 0, 0.05);
   --radius-sm: 4px;

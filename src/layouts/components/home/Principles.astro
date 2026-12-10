@@ -1,0 +1,46 @@
+---
+import type { CollectionEntry } from "astro:content";
+import SectionHeader from "./SectionHeader.astro";
+
+type Data = CollectionEntry<"homepage">["data"];
+type Props = {
+  philosophy: Data["philosophy"];
+  pillars: Data["pillars"];
+};
+
+const { philosophy, pillars } = Astro.props;
+---
+
+<section class="section bg-page border-t border-ink/20" id="principles">
+  <div class="container">
+    <div class="max-w-site mx-auto flex flex-col gap-12">
+      <SectionHeader headline={philosophy.opening} />
+
+      <div class="grid gap-10 lg:grid-cols-3">
+        {
+          pillars.map((pillar, index) => (
+            <div
+              class="flex flex-col gap-4 border-t border-ink/50 pt-5"
+              data-aos="fade-up-sm"
+              data-aos-delay={index * 100}
+            >
+              <h3 class="text-3xl md:text-4xl font-secondary font-normal tracking-tighter">
+                {pillar.keyword}
+              </h3>
+              <p class="text-sm text-ink/85 leading-relaxed">
+                {pillar.description}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+
+      <p
+        class="font-tertiary italic text-2xl text-accent-text"
+        data-aos="fade-up-sm"
+      >
+        {philosophy.closer}
+      </p>
+    </div>
+  </div>
+</section>

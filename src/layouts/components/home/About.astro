@@ -1,0 +1,22 @@
+---
+import type { CollectionEntry } from "astro:content";
+import SectionHeader from "./SectionHeader.astro";
+
+type Props = {
+  about: CollectionEntry<"homepage">["data"]["about"];
+};
+
+const { about } = Astro.props;
+---
+
+<section class="section bg-page border-t border-ink/20" id="about">
+  <div class="container">
+    <div class="max-w-site mx-auto grid gap-10 lg:grid-cols-2">
+      <SectionHeader headline={about.headline} class="lg:items-start!" />
+      <div class="flex flex-col gap-5" data-aos="fade-up-sm" data-aos-delay="50">
+        <p class="text-lg text-ink leading-relaxed">{about.body}</p>
+        <p class="text-sm text-ink/70 leading-relaxed">{about.detail}</p>
+      </div>
+    </div>
+  </div>
+</section>

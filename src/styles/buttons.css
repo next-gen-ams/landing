@@ -37,3 +37,37 @@
 .btn-outline-primary {
   position: relative;
 }
+
+/* Home page buttons. Colours follow the theme through the ink tokens. */
+.btn-solid,
+.btn-glass,
+.btn-ghost,
+.btn-accent {
+  @apply inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 font-primary text-sm no-underline! transition-all duration-150;
+}
+
+.btn-solid {
+  @apply bg-ink text-ink-inverse hover:opacity-90;
+}
+
+.btn-glass {
+  @apply glass text-ink hover:bg-(--glass-hover-fill) hover:text-(--glass-hover-ink);
+}
+
+/* No fill until hover. A trailing .material-symbols-outlined arrow nudges right. */
+.btn-ghost {
+  @apply text-ink hover:bg-ink/10;
+
+  .material-symbols-outlined {
+    @apply text-lg! transition-transform duration-150;
+  }
+
+  &:hover .material-symbols-outlined {
+    @apply translate-x-0.5;
+  }
+}
+
+/* Primary violet in both themes, for CTAs on the page background. */
+.btn-accent {
+  @apply bg-primary text-white hover:brightness-110 active:brightness-90;
+}

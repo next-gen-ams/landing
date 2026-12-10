@@ -1,6 +1,6 @@
 {
   "site": {
-    "title": "KMT — Kaleidoscope Management Technology",
+    "title": "KMT — Kaleidoscope Management Technologies",
     "base_url": "https://kmt.global",
     "base_path": "/",
     "trailing_slash": false,
@@ -33,12 +33,12 @@
   "navigation_button": {
     "enable": true,
     "label": "Connect",
-    "link": "#connect"
+    "link": "/#connect"
   },
   "metadata": {
     "meta_author": "KMT",
-    "meta_image": "/images/og-image.png",
-    "meta_description": "KMT — Kaleidoscope Management Technology. We engineer what's next. AI-empowered, human-experience-centric digital products for marketing, intelligent interfaces, and search visibility."
+    "meta_image": "/images/og-image.jpg",
+    "meta_description": "KMT — Kaleidoscope Management Technologies. We engineer what's next. AI-empowered, human-experience-centric digital products for marketing, intelligent interfaces, and search visibility."
   },
   "google_tag_manager": {
     "enable": false,

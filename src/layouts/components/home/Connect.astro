@@ -1,5 +1,4 @@
 ---
-import { markdownify } from "@/lib/utils/textConverter";
 import config from "@/config/config.json";
 import type { CollectionEntry } from "astro:content";
 
@@ -8,22 +7,34 @@ type Props = {
 };
 
 const { connect } = Astro.props;
+
+const fields = [
+  { name: "name", label: "Name", type: "text", placeholder: "Enter your name" },
+  {
+    name: "email",
+    label: "Email",
+    type: "email",
+    placeholder: "Enter your email",
+  },
+] as const;
 ---
 
-<section class="section bg-black" id="connect">
+<section class="section bg-page" id="connect">
   <div class="container">
-    <div
-      class="max-w-5xl mx-auto flex-1 w-full flex flex-col lg:flex-row gap-6 *:flex-1"
-    >
-      <div>
+    <div class="max-w-site mx-auto grid gap-10 lg:grid-cols-2">
+      <div class="flex flex-col items-start gap-5">
         <h2
-          set:html={markdownify(connect.line)}
-          class="text-3xl md:text-4xl lg:text-6xl tracking-tighter font-secondary text-text-light mb-6 text-balance"
+          class="text-4xl lg:text-6xl tracking-tighter font-secondary text-ink text-balance"
           data-aos="fade-up-sm"
-        />
+        >
+          {connect.line}
+        </h2>
+        <p class="text-ink/85" data-aos="fade-up-sm" data-aos-delay="50">
+          {connect.body}
+        </p>
         <a
           href={`mailto:${connect.email}`}
-          class="text-lg text-primary-tint-2 hover:text-tertiary transition font-primary mb-12 inline-block"
+          class="text-lg text-accent-text hover:opacity-80 transition"
           data-aos="fade-up-sm"
           data-aos-delay="50"
         >
@@ -32,56 +43,53 @@ const { connect } = Astro.props;
       </div>
 
       <form
-        action="mailto:askus@kmt.global"
+        action={config.params.contact_form_action}
         method="get"
-        class="w-full flex gap-12 flex-col text-left p-0!"
+        class="flex flex-col gap-12 p-0!"
         data-aos="fade-up-sm"
         data-aos-delay="100"
       >
         <input type="hidden" name="subject" value="Enquiry" />
-        <div>
-          <div class="text-text-light mb-4 text-base">
-            Name <span class="'opacity-80">*</span>
-          </div>
-          <input
-            type="text"
-            class="w-full bg-black text-text-light outline-0 border-0 px-0 border-b border-text-light/20"
-            name="name"
-            placeholder="Enter your name"
-            required
-          />
-        </div>
-        <div>
-          <div class="text-text-light mb-4 text-base">
-            Email <span class="'opacity-80">*</span>
-          </div>
-          <input
-            type="email"
-            class="w-full bg-black text-text-light outline-0 border-0 px-0 border-b border-text-light/20"
-            name="email"
-            placeholder="Enter your email"
-            required
-          />
-        </div>
-        <div>
-          <div class="text-text-light mb-4 text-base">
-            Your project <span class="'opacity-80">*</span>
-          </div>
+        {
+          fields.map((field) => (
+            <label class="connect-field">
+              <span>
+                {field.label} <span class="opacity-80">*</span>
+              </span>
+              <input
+                type={field.type}
+                name={field.name}
+                placeholder={field.placeholder}
+                required
+              />
+            </label>
+          ))
+        }
+        <label class="connect-field">
+          <span>Your project <span class="opacity-80">*</span></span>
           <textarea
-            class="w-full bg-black text-text-light outline-0 border-0 px-0 border-b border-text-light/20"
             name="body"
             placeholder="Tell us about your project"
-            rows="4"></textarea>
-        </div>
-        <div class="pt-2">
-          <button
-            type="submit"
-            class="btn text-sm glass bg-text-light text-background w-full"
-          >
-            Send Message
-          </button>
-        </div>
+            rows="4"
+            required></textarea>
+        </label>
+        <button type="submit" class="btn-accent h-13 w-full cursor-pointer">
+          Send Message
+        </button>
       </form>
     </div>
   </div>
 </section>
+
+<style>
+  @reference "@/styles/main.css";
+
+  .connect-field {
+    @apply flex flex-col gap-4 text-base text-ink;
+  }
+
+  .connect-field input,
+  .connect-field textarea {
+    @apply w-full border-0 border-b border-ink/20 bg-transparent px-0 text-ink outline-0 placeholder:text-ink/50 focus:border-ink focus:ring-0;
+  }
+</style>

@@ -11,6 +11,9 @@ const commonFields = {
   draft: z.boolean().optional(),
 };
 
+// A labelled link, used for calls to action.
+const link = z.object({ label: z.string(), link: z.string() });
+
 // KMT Homepage
 const homepageCollection = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "src/content/home" }),
@@ -19,10 +22,78 @@ const homepageCollection = defineCollection({
     hero: z.object({
       tagline: z.string(),
       subtitle: z.string(),
+      primary_cta: link,
+      secondary_cta: link,
+      entries: z.array(
+        z.object({
+          // Opens this product's tab. Leave out to use `link` instead.
+          product: z.string().optional(),
+          link: z.string().default("#products"),
+          label: z.string(),
+          question: z.string(),
+        }),
+      ),
+    }),
+    about: z.object({
+      headline: z.string(),
+      body: z.string(),
+      detail: z.string(),
+    }),
+    products: z.object({
+      headline: z.string(),
+      intro: z.string(),
+      items: z.array(
+        z.object({
+          id: z.string(),
+          name: z.string(),
+          tag: z.string(),
+          title: z.string(),
+          description: z.string(),
+          features: z.array(z.string()),
+          cta: link,
+          credit: z.string(),
+          // A video hosted elsewhere. The poster opens it in a new tab.
+          video: z
+            .object({
+              link: z.string(),
+              poster: z.string(),
+              label: z.string(),
+            })
+            .optional(),
+          clips: z
+            .array(
+              z.object({
+                title: z.string(),
+                caption: z.string(),
+                video: z.string(),
+                poster: z.string(),
+              }),
+            )
+            .optional(),
+        }),
+      ),
+    }),
+    practice: z.object({
+      headline: z.string(),
+      intro: z.string(),
+      title: z.string(),
+      paragraphs: z.array(z.string()),
+      note: z.string(),
+      cta: link,
+      card: z.object({
+        title: z.string(),
+        rows: z.array(
+          z.object({
+            name: z.string(),
+            title: z.string(),
+            detail: z.string(),
+          }),
+        ),
+        footer: z.string(),
+      }),
     }),
     philosophy: z.object({
       opening: z.string(),
-      body: z.string(),
       closer: z.string(),
     }),
     pillars: z.array(
@@ -39,6 +110,7 @@ const homepageCollection = defineCollection({
           name: z.string(),
           epithet: z.string(),
           role: z.string(),
+          summary: z.string(),
           bio: z.string(),
           image: z.string(),
           background: z.string(),
@@ -47,15 +119,18 @@ const homepageCollection = defineCollection({
     }),
     services: z.object({
       headline: z.string(),
+      intro: z.string(),
       items: z.array(
         z.object({
           title: z.string(),
           description: z.string(),
         }),
       ),
+      cta: link,
     }),
     connect: z.object({
       line: z.string(),
+      body: z.string(),
       email: z.string(),
     }),
     compliance: z.any().optional(),
@@ -67,264 +142,7 @@ const homepageCollection = defineCollection({
   }),
 });
 
-const pricingCollection = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "src/content/pricing" }),
-  schema: z.object({
-    ...commonFields,
-    hero: z.object({
-      title: z.string(),
-      content: z.string(),
-    }),
-    plans: z.object({
-      label: z.string(),
-      packs: z.array(
-        z.object({
-          name: z.string(),
-          description: z.string(),
-          price: z.object({
-            monthly_price: z.number(),
-            yearly_price: z.number(),
-          }),
-          duration: z.string(),
-          button: z.object({
-            enable: z.boolean(),
-            label: z.string(),
-            link: z.string(),
-          }),
-          feature: z.object({
-            title: z.string(),
-            points: z.array(z.string()),
-          }),
-        }),
-      ),
-    }),
-    clients: z.object({
-      title: z.string(),
-      logos: z.array(z.string()),
-    }),
-    contact: z.object({
-      title_1: z.string(),
-      title_2: z.string(),
-      button: z.object({
-        enable: z.boolean(),
-        label: z.string(),
-        link: z.string(),
-      }),
-    }),
-  }),
-});
-
-const customerStoryCollection = defineCollection({
-  loader: glob({
-    pattern: "**/*.{md,mdx}",
-    base: "src/content/story",
-  }),
-  schema: z.object({
-    ...commonFields,
-    feedback: z.object({
-      title: z.string(),
-      content: z.string(),
-    }),
-    story: z.object({
-      title: z.string(),
-      stories: z.array(
-        z.object({
-          customerName: z.string(),
-          customerAvatar: z.string(),
-          customerDesignation: z.string(),
-          social: z.object({
-            icon: z.string(),
-            url: z.url(),
-          }),
-          story: z.string(),
-        }),
-      ),
-    }),
-  }),
-});
-
-const featureCollection = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "src/content/feature" }),
-  schema: z.object({
-    ...commonFields,
-    hero: z.object({
-      title: z.string(),
-      content: z.string(),
-    }),
-    features: z.array(
-      z.object({
-        title: z.string(),
-        icon: z.string(),
-        content: z.string(),
-        button: z.object({
-          enable: z.boolean(),
-          label: z.string(),
-          link: z.string(),
-        }),
-      }),
-    ),
-  }),
-});
-
-const newsCollection = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "src/content/news" }),
-  schema: z.object({
-    ...commonFields,
-    hero: z
-      .object({
-        title: z.string(),
-        description: z.string(),
-      })
-      .optional(),
-  }),
-});
-
-const contactCollection = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "src/content/contact" }),
-  schema: z.object({
-    ...commonFields,
-    contact: z.object({
-      title: z.string(),
-      content: z.string(),
-    }),
-    sale: z.object({
-      title: z.string(),
-      contact: z.email(),
-    }),
-    support: z.object({
-      title: z.string(),
-      contact: z.email(),
-    }),
-    help: z.object({
-      title: z.string(),
-      content: z.string(),
-    }),
-    form: z.object({
-      title: z.string(),
-      content: z.string(),
-    }),
-  }),
-});
-
-const careerCollection = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "src/content/career" }),
-  schema: z.object({
-    ...commonFields,
-    duration: z.string().optional(),
-    location: z.string().optional(),
-    hero: z
-      .object({
-        title: z.string(),
-        cards: z.array(
-          z.object({
-            title: z.string(),
-            icon: z.string(),
-            content: z.string(),
-            button: z.object({
-              enable: z.boolean(),
-              label: z.string(),
-              link: z.string(),
-            }),
-          }),
-        ),
-      })
-      .optional(),
-    join: z
-      .object({
-        title: z.string(),
-        image: z.string(),
-        content: z.string(),
-        points: z.array(
-          z.object({
-            title: z.string(),
-            content: z.string(),
-          }),
-        ),
-      })
-      .optional(),
-  }),
-});
-
-const demoCollection = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "src/content/demo" }),
-  schema: z.object({
-    ...commonFields,
-    hero: z.object({
-      title: z.string(),
-      content: z.string(),
-    }),
-    features: z.array(z.string()),
-    logos: z.array(z.string()),
-  }),
-});
-
-// Pages collection schema
-const pagesCollection = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "src/content/pages" }),
-  schema: z.object({
-    ...commonFields,
-    hero: z
-      .object({
-        title: z.string(),
-        update: z.string().optional(),
-        content: z.string().optional(),
-      })
-      .optional(),
-    button: z
-      .object({
-        enable: z.boolean(),
-        label: z.string(),
-        link: z.string(),
-      })
-      .optional(),
-  }),
-});
-
-// Section
-const ctaSectionCollection = defineCollection({
-  loader: glob({
-    pattern: "call-to-action.{md,mdx}",
-    base: "src/content/sections",
-  }),
-  schema: z.object({
-    title: z.string(),
-    content: z.string(),
-    button: z.object({
-      enable: z.boolean(),
-      label: z.string(),
-      link: z.string(),
-    }),
-  }),
-});
-
-const faqSectionCollection = defineCollection({
-  loader: glob({ pattern: "faq.{md,mdx}", base: "src/content/sections" }),
-  schema: z.object({
-    title: z.string(),
-    content: z.string(),
-    faqs: z.array(
-      z.object({
-        question: z.string(),
-        answer: z.string(),
-      }),
-    ),
-  }),
-});
-
 // Export collections
 export const collections = {
-  // Pages
   homepage: homepageCollection,
-  pricing: pricingCollection,
-  customerStory: customerStoryCollection,
-  feature: featureCollection,
-  news: newsCollection,
-  contact: contactCollection,
-  career: careerCollection,
-  demo: demoCollection,
-  pages: pagesCollection,
-
-  // sections
-  ctaSection: ctaSectionCollection,
-  faqSection: faqSectionCollection,
 };

@@ -1,0 +1,41 @@
+---
+import { markdownify } from "@/lib/utils/textConverter";
+
+type Props = {
+  /** Markdown. Bold text is set in the italic serif accent. */
+  headline: string;
+  /** Short supporting line, shown to the right on wide screens. */
+  intro?: string;
+  class?: string;
+};
+
+const { headline, intro, class: className } = Astro.props;
+---
+
+<div
+  class:list={[
+    "flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6",
+    className,
+  ]}
+  data-aos="fade-up-sm"
+>
+  <h2 class="section-headline" set:html={markdownify(headline)} />
+  {intro && <p class="max-w-xs text-sm text-ink/70">{intro}</p>}
+</div>
+
+<style>
+  @reference "@/styles/main.css";
+
+  .section-headline {
+    @apply text-3xl md:text-4xl lg:text-5xl leading-tight tracking-tighter font-secondary text-ink/90 text-balance;
+  }
+
+  /* Line breaks are hidden on small screens by default. Headlines keep theirs. */
+  .section-headline :global(br) {
+    @apply block;
+  }
+
+  .section-headline :global(strong) {
+    @apply font-tertiary font-normal italic tracking-normal;
+  }
+</style>

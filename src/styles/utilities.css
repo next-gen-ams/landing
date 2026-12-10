@@ -19,9 +19,14 @@
   @apply after:absolute after:inset-0;
 }
 
+/* The fill and bevel come from --glass-* in base.css so they follow the theme. */
 @utility glass {
-  @apply bg-text-light/5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05),inset_0px_1px_1px_0px_rgba(255,255,255,0.15)] backdrop-blur-xs;
+  background-color: var(--glass-fill);
+  box-shadow: var(--glass-shadow);
+  @apply backdrop-blur-xs;
 }
 @utility glass-sharp {
-  @apply bg-text-light/5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05),inset_0px_1px_1px_0px_rgba(255,255,255,0.5),inset_0px_-4px_12px_0px_rgba(255,255,255,0.1)] backdrop-blur-xs;
+  background-color: var(--glass-fill);
+  box-shadow: var(--glass-sharp-shadow);
+  @apply backdrop-blur-xs;
 }
